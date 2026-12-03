@@ -1,16 +1,27 @@
-name: Update data
+name: Update data and deploy
 
 on:
   schedule:
     - cron: "17 6 * * *"
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: denoland/setup-deno@v2
@@ -22,3 +33,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit --message "Add $(jq --raw-output '.versions[-1].version' data.json)" data.json
           git push
+      # A push made with GITHUB_TOKEN does not start a Pages build or another
+      # workflow run, so the site is deployed here, in the same run. Only
+      # these two files are published.
+      - name: Collect site files
+        run: |
+          mkdir _site
+          cp index.html data.json _site/
+      - uses: actions/upload-pages-artifact@v5
+      - id: deployment
+        uses: actions/deploy-pages@v5

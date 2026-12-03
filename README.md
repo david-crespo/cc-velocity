@@ -7,7 +7,11 @@
 
 ## Adding new releases
 
-A GitHub Actions workflow (`.github/workflows/update.yml`) runs `update.ts` once a day and commits `data.json` if it changed. It can also be started from the Actions tab or with `gh workflow run update.yml`. To update a local checkout by hand:
+A GitHub Actions workflow (`.github/workflows/update.yml`) runs once a day, on every push to `main`, and on demand from the Actions tab or with `gh workflow run update.yml`. It runs `update.ts`, then commits and pushes `data.json` if it changed.
+
+Each run ends by deploying `index.html` and `data.json` to GitHub Pages at <https://david-crespo.github.io/cc-velocity/>. Nothing else in the repo is published. The deploy happens in the same workflow run because a commit pushed with the workflow's `GITHUB_TOKEN` does not start a Pages build or another workflow run.
+
+To update a local checkout by hand:
 
 ```sh
 ./update.ts
