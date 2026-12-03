@@ -6,64 +6,112 @@
     <title>Claude Code changelog entries over time</title>
     <style>
       :root {
-        --bg: #fbfbfa;
-        --text: #1c1c1a;
-        --muted: #6b6b66;
-        --grid: #e4e4df;
-        --rule: #9a9a93;
-        --series: #2f6fde;
-        --tip-bg: #ffffff;
+        --bg: #f5f5f5;
+        --text: #161616;
+        --muted: #5c5c5c;
+        --grid: #dedede;
+        --rule: #9c9c9c;
+        --series: #8f6400;
+        --hover: #1f6fb5;
         color-scheme: light dark;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #161614;
-          --text: #ecece8;
-          --muted: #9c9c95;
-          --grid: #2c2c29;
-          --rule: #74746e;
-          --series: #6ea0f5;
-          --tip-bg: #222220;
+          --bg: #111111;
+          --text: #e6e6e6;
+          --muted: #9e9e9e;
+          --grid: #262626;
+          --rule: #5e5e5e;
+          --series: #e3b341;
+          --hover: #79b8f5;
         }
       }
       body {
         margin: 0;
         background: var(--bg);
         color: var(--text);
-        font: 14px/1.5 -apple-system, system-ui, sans-serif;
+        font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-variant-numeric: tabular-nums;
       }
       main {
         max-width: 1100px;
         margin: 0 auto;
-        padding: 24px 16px 80px;
+        padding: 32px 20px 80px;
       }
       main h1 {
-        font-size: 20px;
-        margin: 0 0 4px;
+        font-size: 26px;
+        line-height: 1.2;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin: 0 0 8px;
+        padding-top: 14px;
+        border-top: 3px solid var(--text);
       }
       main p {
-        color: var(--muted);
         margin: 0 0 12px;
-        max-width: 720px;
+        max-width: 72ch;
       }
-      main a,
-      main a:visited {
-        color: var(--series);
+      .controls,
+      #chart {
+        font-size: 12px;
+      }
+      main a {
+        color: inherit;
+        text-decoration-color: var(--series);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
       }
       .controls {
         display: flex;
         flex-wrap: wrap;
-        gap: 4px 16px;
-        margin: 12px 0 4px;
-        color: var(--muted);
+        gap: 12px 24px;
+        margin: 20px 0 28px;
       }
-      .controls label {
+      .controls fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+      }
+      .controls legend {
+        padding: 0;
+        color: var(--muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 6px;
+      }
+      /* The selected option is a box inset within the group's frame */
+      .segments {
         display: flex;
-        gap: 4px;
-        align-items: center;
+        border: 1px solid var(--text);
+        padding: 3px;
+      }
+      .segments label {
+        position: relative;
+        padding: 3px 10px;
+        cursor: pointer;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .segments label:hover {
+        color: var(--text);
+      }
+      .segments label:has(:checked) {
+        background: var(--text);
+        color: var(--bg);
+      }
+      .segments label:has(:focus-visible) {
+        outline: 2px solid var(--series);
+        outline-offset: 1px;
+      }
+      .segments input {
+        position: absolute;
+        opacity: 0;
+        margin: 0;
       }
       #chart {
         position: relative;
+        margin-bottom: 20px;
       }
       #chart svg {
         display: block;
@@ -71,72 +119,56 @@
       }
       #chart text {
         fill: var(--muted);
-        font-size: 11px;
+        font-size: 10.5px;
       }
       #chart text.model {
         fill: var(--text);
         stroke: var(--bg);
-        stroke-width: 4px;
+        stroke-width: 7px;
+        stroke-linejoin: round;
         paint-order: stroke;
+      }
+      #chart text.model:hover {
+        fill: var(--hover);
+      }
+      #chart line.on {
+        stroke: var(--hover);
+        stroke-dasharray: none;
+        stroke-width: 2px;
       }
       #tip {
         position: absolute;
         pointer-events: none;
-        background: var(--tip-bg);
-        border: 1px solid var(--grid);
-        border-radius: 6px;
-        padding: 6px 8px;
-        font-size: 12px;
+        background: var(--bg);
+        border: 1px solid var(--text);
+        padding: 6px 9px;
         max-width: 260px;
         display: none;
-        box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
-      }
-      #tip b {
-        font-variant-numeric: tabular-nums;
       }
       #tip .sub {
         color: var(--muted);
-      }
-      main details {
-        margin-top: 20px;
-      }
-      main summary {
-        cursor: pointer;
-        color: var(--muted);
-      }
-      .scroll {
-        overflow-x: auto;
-      }
-      main table {
-        border-collapse: collapse;
-        margin-top: 8px;
-        font-variant-numeric: tabular-nums;
-      }
-      main th,
-      main td {
-        text-align: right;
-        padding: 2px 12px;
-        border-bottom: 1px solid var(--grid);
-      }
-      main th:first-child,
-      main td:first-child,
-      main td:last-child,
-      main th:last-child {
-        text-align: left;
       }
     </style>
   </head>
   <body>
     <main>
       <h1>Claude Code changelog entries per day</h1>
-      <p id="summary"></p>
       <div class="controls">
-        <label><input type="radio" name="scale" value="linear" checked /> Linear</label>
-        <label><input type="radio" name="scale" value="log" /> Log</label>
-        <span>Moving average:</span>
-        <label><input type="radio" name="window" value="7" /> 7 days</label>
-        <label><input type="radio" name="window" value="28" checked /> 28 days</label>
-        <label><input type="radio" name="window" value="90" /> 90 days</label>
+        <fieldset>
+          <legend>Scale</legend>
+          <div class="segments">
+            <label><input type="radio" name="scale" value="log" checked />Log</label>
+            <label><input type="radio" name="scale" value="linear" />Linear</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Moving average</legend>
+          <div class="segments">
+            <label><input type="radio" name="window" value="7" />7 days</label>
+            <label><input type="radio" name="window" value="28" checked />28 days</label>
+            <label><input type="radio" name="window" value="90" />90 days</label>
+          </div>
+        </fieldset>
       </div>
       <div id="chart">
         <svg></svg>
@@ -146,14 +178,12 @@
         Entries are top-level bullets under each version heading in
         <a href="https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md">CHANGELOG.md</a>. Each version is
         dated by the commit that added its heading. Versions before 0.2.72 are dated by npm publish time, because
-        their headings were added well after release. The line is
-        a trailing average: each day shows the mean entries per day over the window ending that day, so a change
+        their headings were added well after release.
+      </p>
+      <p>
+        The line is a trailing average: each day shows the mean entries per day over the window ending that day, so a change
         shows up after the release that preceded it and never before. Vertical lines are Claude model releases.
       </p>
-      <details>
-        <summary>Monthly table</summary>
-        <div class="scroll"><table id="table"></table></div>
-      </details>
     </main>
     <script type="module">
       const { versions, models } = await (await fetch("data.json")).json()
@@ -182,12 +212,6 @@
         else marks.push({ t, label: m.model })
       }
 
-      const total = versions.reduce((n, v) => n + v.entries, 0)
-      document.querySelector("#summary").textContent =
-        `${total.toLocaleString()} entries across ${versions.length} versions, ` +
-        `${versions[0].version} (${fmt(parse(versions[0].date), { month: "short", year: "numeric" })}) to ` +
-        `${versions.at(-1).version} (${fmt(parse(versions.at(-1).date), { month: "short", year: "numeric" })}).`
-
       const svg = document.querySelector("#chart svg")
       const tip = document.querySelector("#tip")
       const NS = "http://www.w3.org/2000/svg"
@@ -203,7 +227,7 @@
         const log = document.querySelector("input[name=scale]:checked").value === "log"
         const W = svg.parentElement.clientWidth
         const left = 44
-        const labelWidth = (m) => m.label.length * 6.1 + 8
+        const labelWidth = (m) => m.label.length * 6.3 + 8
         // On a wide chart, leave room on the right for the last labels so none has to flip to the left of its
         // rule, where earlier rules would cross it
         const plotFrac = (t) => (t - first) / (last - first)
@@ -283,20 +307,25 @@
         }
 
         for (const m of marks) {
-          const labelY = top - 10 - (rowEnds.length - 1 - m.row) * rowH
-          el("line", {
+          m.y = top - 10 - (rowEnds.length - 1 - m.row) * rowH
+          m.line = el("line", {
             x1: x(m.t),
             x2: x(m.t),
-            y1: labelY - 9,
+            y1: m.y - 9,
             y2: base,
             stroke: "var(--rule)",
-            "stroke-dasharray": "2 3",
+            "stroke-dasharray": "1 2",
           })
-          el(
+        }
+        // Labels go on top of all the rules, so their halo hides any later rule that crosses them. That keeps
+        // a label and its rule apart in the DOM, so hovering the label highlights the rule through a class.
+        for (const m of marks) {
+          const label = el(
             "text",
-            { class: "model", x: x(m.t) + (m.flip ? -4 : 4), y: labelY, "text-anchor": m.flip ? "end" : "start" },
+            { class: "model", x: x(m.t) + (m.flip ? -4 : 4), y: m.y, "text-anchor": m.flip ? "end" : "start" },
             m.label,
           )
+          label.onpointerenter = label.onpointerleave = (e) => m.line.classList.toggle("on", e.type === "pointerenter")
         }
 
         // On a log scale a zero has no position, so the line breaks there
@@ -311,7 +340,7 @@
           pen = "L"
         }
         el("path", { d: path, fill: "none", stroke: "var(--series)", "stroke-width": 2, "stroke-linejoin": "round" })
-        el("line", { x1: left, x2: W - right, y1: base, y2: base, stroke: "var(--rule)" })
+        el("line", { x1: left, x2: W - right, y1: base, y2: base, stroke: "var(--text)" })
 
         const cursor = el("line", { y1: top, y2: base, stroke: "var(--text)", opacity: 0.4, visibility: "hidden" })
         const dot = el("circle", { r: 4, fill: "var(--series)", stroke: "var(--bg)", "stroke-width": 2, visibility: "hidden" })
@@ -350,25 +379,6 @@
       draw()
       addEventListener("resize", draw)
       for (const r of document.querySelectorAll(".controls input")) r.addEventListener("change", draw)
-
-      const months = new Map()
-      const month = (key) => months.get(key) ?? months.set(key, { entries: 0, releases: 0, models: [] }).get(key)
-      for (const v of versions) {
-        const m = month(v.date.slice(0, 7))
-        m.entries += v.entries
-        m.releases += 1
-      }
-      for (const m of models) if (parse(m.date) >= first) month(m.date.slice(0, 7)).models.push(m.model)
-      document.querySelector("#table").innerHTML =
-        "<tr><th>Month</th><th>Entries</th><th>Releases</th><th>Per release</th><th>Models released</th></tr>" +
-        [...months]
-          .sort(([a], [b]) => a.localeCompare(b))
-          .map(
-            ([key, m]) =>
-              `<tr><td>${key}</td><td>${m.entries.toLocaleString()}</td><td>${m.releases}</td>` +
-              `<td>${m.releases ? (m.entries / m.releases).toFixed(1) : ""}</td><td>${m.models.join(", ")}</td></tr>`,
-          )
-          .join("")
     </script>
   </body>
 </html>
