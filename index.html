@@ -264,13 +264,15 @@
         }
         const max = Math.max(...points.map((p) => p.avg))
         const min = Math.min(...points.filter((p) => p.avg > 0).map((p) => p.avg))
+        // The log axis spans whole decades, so there is a gridline above and below the data
         const lo = Math.floor(Math.log10(min))
+        const hi = Math.ceil(Math.log10(max))
         const y = log
-          ? (v) => base - ((Math.log10(v) - lo) / (Math.log10(max) - lo)) * plotH
+          ? (v) => base - ((Math.log10(v) - lo) / (hi - lo)) * plotH
           : (v) => base - (v / max) * plotH
         let ticks
         if (log) {
-          ticks = [0.01, 0.1, 1, 10, 100, 1000].filter((v) => v >= 10 ** lo && v <= max)
+          ticks = Array.from({ length: hi - lo + 1 }, (_, i) => 10 ** (lo + i))
         } else {
           const rough = max / 5
           const mag = 10 ** Math.floor(Math.log10(rough))
