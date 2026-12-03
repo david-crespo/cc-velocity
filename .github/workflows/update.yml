@@ -24,7 +24,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - uses: denoland/setup-deno@v2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - run: ./update.ts
       - name: Commit data.json if it changed
         run: |

@@ -2,7 +2,7 @@
 
 This is a chart of the number of Claude Code changelog entries over time: <https://david-crespo.github.io/cc-velocity/>. It plots entries per day alongside hand-edited vertical lines for Claude model releases.
 
-A daily GitHub Actions workflow runs `update.ts`, commits `data.json` if it changed, and deploys to GitHub Pages. To update locally (`deno`, no credentials):
+A daily GitHub Actions workflow runs `update.ts`, commits `data.json` if it changed, and deploys to GitHub Pages. To update locally (Node 24 or later, no credentials):
 
 ```sh
 ./update.ts

@@ -1,6 +1,8 @@
-#!/usr/bin/env -S deno run --allow-net=api.github.com,raw.githubusercontent.com --allow-read --allow-write
+#!/usr/bin/env node
 
 // Appends Claude Code releases newer than the last one in data.json. See README.md.
+
+import { readFileSync, writeFileSync } from "node:fs"
 
 const REPO = "anthropics/claude-code"
 const FILE = "CHANGELOG.md"
@@ -40,14 +42,13 @@ async function commitsSince(since: string): Promise<{ sha: string; date: string 
   for (let page = 1; ; page++) {
     const url =
       `https://api.github.com/repos/${REPO}/commits?path=${FILE}&since=${since}T00:00:00Z&per_page=100&page=${page}`
-    // deno-lint-ignore no-explicit-any
     const batch: any[] = await (await get(url)).json()
     commits.push(...batch.map((c) => ({ sha: c.sha, date: c.commit.committer.date.slice(0, 10) })))
     if (batch.length < 100) return commits.reverse()
   }
 }
 
-const data: { versions: Version[] } = JSON.parse(await Deno.readTextFile(DATA))
+const data: { versions: Version[] } = JSON.parse(readFileSync(DATA, "utf8"))
 const last = data.versions.at(-1)!
 const counts = countEntries(await changelogAt("main"))
 const missing = new Set([...counts.keys()].filter((v) => compare(v, last.version) > 0))
@@ -75,7 +76,7 @@ if (undated.length) {
 
 if (added.length) {
   data.versions.push(...(added as Version[]))
-  await Deno.writeTextFile(DATA, JSON.stringify(data))
+  writeFileSync(DATA, JSON.stringify(data))
 }
 for (const v of added) console.log(`${v.version}  ${v.date}  ${v.entries} entries`)
 console.log(added.length ? `Added ${added.length} versions.` : `Nothing newer than ${last.version}.`)
