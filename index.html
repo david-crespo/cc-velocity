@@ -176,14 +176,21 @@
       <p>
         The line is a trailing average over 7, 28, or 90 days. Each day's value is the mean entries per day over the
         window ending that day, so a release affects the line from the day of that release onward and never earlier.
-        Vertical lines mark Claude model releases. The chart is updated once a day.
+        Vertical lines mark Claude model releases. The chart is updated twice a day.
       </p>
+      <p id="asof"></p>
     </main>
     <script type="module">
-      const { versions, models } = await (await fetch("data.json")).json()
+      const { versions, models, fetched } = await (await fetch("data.json")).json()
       const DAY = 86400000
       const parse = (d) => Date.parse(d + "T00:00:00Z")
       const fmt = (t, opts) => new Date(t).toLocaleDateString("en-US", { timeZone: "UTC", ...opts })
+
+      // Only the deployed data.json includes `fetched`, so a local copy of the page shows just the version
+      const when = { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }
+      document.querySelector("#asof").textContent =
+        `Data runs through version ${versions.at(-1).version}.` +
+        (fetched ? ` Last fetch was ${new Date(fetched).toLocaleString("en-US", when)}.` : "")
 
       const first = parse(versions[0].date)
       const last = parse(versions.at(-1).date)

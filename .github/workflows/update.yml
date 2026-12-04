@@ -35,11 +35,14 @@ jobs:
           git push
       # A push made with GITHUB_TOKEN does not start a Pages build or another
       # workflow run, so the site is deployed here, in the same run. Only
-      # these two files are published.
+      # these two files are published. The published data.json also has the
+      # time of this run, which is left out of the repo so that a run with no
+      # new versions makes no commit.
       - name: Collect site files
         run: |
           mkdir _site
-          cp index.html data.json _site/
+          cp index.html _site/
+          jq --compact-output '.fetched = (now | todate)' data.json > _site/data.json
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
 
   deploy:
