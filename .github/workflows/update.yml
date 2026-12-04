@@ -2,6 +2,7 @@ name: Update data and deploy
 
 on:
   schedule:
+    - cron: "43 23 * * *"
     - cron: "17 6 * * *"
   push:
     branches: [main]
