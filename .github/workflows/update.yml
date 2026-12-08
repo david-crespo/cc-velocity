@@ -26,6 +26,8 @@ jobs:
         with:
           node-version: 24
       - run: ./update.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Commit data.json if it changed
         run: |
           if git diff --quiet data.json; then exit 0; fi

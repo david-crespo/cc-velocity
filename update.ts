@@ -10,8 +10,13 @@ const DATA = `${import.meta.dirname}/data.json`
 
 type Version = { version: string; date: string; entries: number }
 
+// Unauthenticated API requests are limited per IP address, and Actions runners
+// share theirs, so the workflow passes its token. Locally it works without one.
+const token = process.env.GITHUB_TOKEN
+
 async function get(url: string): Promise<Response> {
-  const res = await fetch(url)
+  const auth = token && url.startsWith("https://api.github.com/")
+  const res = await fetch(url, auth ? { headers: { Authorization: `Bearer ${token}` } } : {})
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${url}`)
   return res
 }
